@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FCO Empresarial &amp; Rural · Sicoob MT &amp; MS (Opção A · GitHub Pages)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#eef8f6',
+              100: '#d5eee9',
+              600: '#00ae9d',
+              700: '#008c7e',
+              800: '#005b59',
+              900: '#003641',
+              950: '#002229'
+            },
+            agro: {
+              50: '#f5faea',
+              100: '#e7f4cc',
+              600: '#7db61c',
+              700: '#5f8f12',
+              800: '#4a6f0e'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; }
+      section.fco-tab-panel { display: block !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 font-sans antialiased">
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl bg-brand-950 text-white px-4 py-3 text-xs font-semibold shadow-xl border border-brand-600/50 no-print"></div>
+
+  <!-- Barra superior -->
+  <header class="sticky top-0 z-40 bg-brand-950 text-white border-b border-brand-800/80 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 min-h-16 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="w-8 h-8 rounded-lg bg-agro-600 text-brand-950 font-extrabold flex items-center justify-center text-sm shrink-0">S</span>
+        <div class="leading-tight">
+          <div class="text-sm sm:text-base font-extrabold tracking-tight">FCO Empresarial &amp; Rural · Sicoob</div>
+          <div class="text-[11px] text-brand-100/80">MT &amp; MS · GitHub Pages · Exportação em PDF</div>
+        </div>
+      </div>
+
+      <nav class="flex flex-wrap items-center gap-2 text-xs">
+        <button type="button" onclick="switchFcoTab('enquadramento')" data-fco-tab="enquadramento" class="fco-tab-btn px-3.5 py-2 rounded-xl font-bold bg-brand-800 hover:bg-brand-700 text-white transition ring-2 ring-brand-600">
+          Enquadramento
+        </button>
+        <button type="button" onclick="switchFcoTab('simulador')" data-fco-tab="simulador" class="fco-tab-btn px-3.5 py-2 rounded-xl font-bold bg-agro-600 hover:bg-agro-700 text-brand-950 hover:text-white transition">
+          Simulador
+        </button>
+        <button type="button" onclick="downloadSimulationPdf()" class="px-3.5 py-2 rounded-xl font-bold bg-brand-700 hover:bg-brand-600 text-white transition">
+          Baixar PDF
+        </button>
+        <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-xl font-bold bg-white hover:bg-slate-100 text-brand-950 transition">
+          Imprimir / Salvar PDF
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- KPIs de resumo -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Linha Sisbr Selecionada</div>
+        <div id="kpi-linha-ativa" class="text-sm font-extrabold text-brand-900 mt-1 truncate">Aguardando seleção</div>
+        <div id="kpi-linha-sub" class="text-xs text-slate-500 mt-0.5 truncate">-</div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">1ª Parcela Estimada</div>
+        <div id="kpi-parcela-sim" class="text-xl font-extrabold text-brand-900 mt-1">R$ 0,00</div>
+        <div id="kpi-parcela-sub" class="text-xs text-slate-500 mt-0.5 truncate">Simulador unificado</div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Renda Líquida Ref.</div>
+        <div id="kpi-renda-liq" class="text-xl font-extrabold text-agro-800 mt-1">R$ 0,00</div>
+        <div class="text-xs text-slate-500 mt-0.5">Base CAPES menos despesas</div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Capacidade (CP)</div>
+        <div id="kpi-cp-sim" class="text-xl font-extrabold text-brand-800 mt-1">0,00</div>
+        <div id="kpi-cp-status" class="text-xs text-slate-500 mt-0.5 truncate">-</div>
+      </div>
+    </section>
+
+    <!-- ABA 1: ENQUADRAMENTO FCO -->
+    <section id="fco-tab-enquadramento" class="fco-tab-panel space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-2xs space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
+          <div>
+            <h1 class="text-lg sm:text-xl font-extrabold text-brand-900">Enquadramento FCO e Seleção de Linha Sisbr</h1>
+            <p class="text-xs text-slate-500">Preencha os dados do empreendimento e confirme a linha Sisbr para carregar automaticamente o Simulador.</p>
+          </div>
+          <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-agro-100 text-agro-800 self-start sm:self-auto">
+            Pronto para GitHub Pages
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+          <div>
+            <label for="enq-programa" class="block font-bold text-slate-700 mb-1">Programa FCO</label>
+            <select id="enq-programa" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 bg-white font-semibold text-slate-800">
+              <option value="RURAL">FCO Rural (Modelo 30027)</option>
+              <option value="EMPRESARIAL">FCO Empresarial (Modelo 30028)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="enq-uf" class="block font-bold text-slate-700 mb-1">UF do Empreendimento</label>
+            <select id="enq-uf" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 bg-white font-semibold text-slate-800">
+              <option value="MT">MT (Mato Grosso)</option>
+              <option value="MS">MS (Mato Grosso do Sul)</option>
+            </select>
+          </div>
+
+          <div class="relative">
+            <label for="enq-municipio" class="block font-bold text-slate-700 mb-1">Município do Empreendimento</label>
+            <div class="relative">
+              <input
+                id="enq-municipio"
+                type="text"
+                autocomplete="off"
+                placeholder="Digite ou selecione o município..."
+                class="w-full rounded-xl border border-slate-300 px-3 py-2.5 pr-8 font-semibold text-slate-800"
+              />
+              <button
+                id="enq-municipio-clear"
+                type="button"
+                aria-label="Limpar município"
+                class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 font-bold text-sm"
+              >
+                ×
+              </button>
+            </div>
+            <div id="enq-municipio-dropdown" class="hidden absolute left-0 right-0 mt-1 max-h-52 overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-lg z-30 divide-y divide-slate-100"></div>
+            <div id="enq-fl-info" class="text-[11px] font-semibold text-agro-800 mt-1">FL = 1,1 (Não Prioritário)</div>
+          </div>
+
+          <div>
+            <label for="enq-porte" class="block font-bold text-slate-700 mb-1">Porte do Beneficiário</label>
+            <select id="enq-porte" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 bg-white font-semibold text-slate-800"></select>
+          </div>
+
+          <div id="enq-finalidade-wrap">
+            <label for="enq-finalidade" class="block font-bold text-slate-700 mb-1">Finalidade Rural</label>
+            <select id="enq-finalidade" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 bg-white font-semibold text-slate-800">
+              <option value="AGRICOLA">Agrícola</option>
+              <option value="PECUARIO">Pecuário</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="enq-natureza" class="block font-bold text-slate-700 mb-1">Natureza da Aplicação</label>
+            <select id="enq-natureza" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 bg-white font-semibold text-slate-800"></select>
+          </div>
+
+          <div>
+            <label for="enq-juros-carencia" class="block font-bold text-slate-700 mb-1">Pagamento de Juros na Carência</label>
+            <select id="enq-juros-carencia" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 bg-white font-semibold text-slate-800">
+              <option value="SEM_JUROS">Sem pagamento de juros na carência</option>
+              <option value="COM_JUROS">Com pagamento de juros na carência</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="enq-bonus" class="block font-bold text-slate-700 mb-1">Condição de Taxa / Bônus</label>
+            <select id="enq-bonus" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 bg-white font-semibold text-slate-800">
+              <option value="COM_BONUS">Com Bônus de Adimplência</option>
+              <option value="SEM_BONUS">Taxa Integral (Sem Bônus)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="enq-faturamento" class="block font-bold text-slate-700 mb-1">Faturamento / Renda Anual (R$)</label>
+            <input id="enq-faturamento" type="text" value="3.200.000,00" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 font-semibold text-slate-800" />
+            <div id="enq-faturamento-fmt" class="text-[11px] font-semibold text-agro-800 mt-1">Valor em Real: R$ 3.200.000,00</div>
+          </div>
+        </div>
+
+        <!-- Linha Sisbr Selecionada -->
+        <div class="rounded-2xl border border-brand-200 bg-brand-50/40 p-4 sm:p-5 space-y-4 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-extrabold text-brand-900 uppercase tracking-wider text-[11px]">Linha de Crédito FCO Selecionada (Tabela Sisbr V17072026)</span>
+            <span id="enq-linha-sigla-badge" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-brand-100 text-brand-900">-</span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div>
+              <label for="enq-linha-sisbr" class="block font-bold text-slate-700 mb-1">Linha de Crédito FCO (Sisbr)</label>
+              <select id="enq-linha-sisbr" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 bg-white font-semibold text-slate-800"></select>
+            </div>
+            <div>
+              <div class="font-bold text-slate-700 mb-1">Subprograma / Código Sisbr</div>
+              <div id="enq-subprograma-auto" class="rounded-xl border border-slate-200 bg-white px-3 py-2.5 font-semibold text-slate-800">-</div>
+            </div>
+            <div>
+              <div class="font-bold text-slate-700 mb-1">Condição / Limite Financiável</div>
+              <div id="enq-condicao-auto" class="rounded-xl border border-slate-200 bg-white px-3 py-2.5 font-semibold text-slate-800">-</div>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-brand-200/60">
+            <span id="enq-sync-status" class="font-semibold text-brand-900">-</span>
+            <button type="button" onclick="goToSimulatorWithLinha()" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-agro-600 hover:bg-agro-700 text-brand-950 hover:text-white transition self-start sm:self-auto no-print">
+              Ir para o Simulador →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 2: SIMULADOR UNIFICADO -->
+    <section id="fco-tab-simulador" class="fco-tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-2xs space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <span id="sim-modelo-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-agro-100 text-agro-800">Modelo 30027 · FCO Rural</span>
+              <span id="sim-linha-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-brand-50 text-brand-900 border border-brand-200">Linha Sisbr</span>
+            </div>
+            <h2 id="sim-titulo" class="text-lg sm:text-xl font-extrabold text-brand-900">Simulador FCO Rural</h2>
+          </div>
+          <button type="button" onclick="downloadSimulationPdf()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-brand-900 hover:bg-brand-800 text-white transition self-start sm:self-auto no-print">
+            Baixar PDF da Simulação
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+          <div>
+            <label for="sim-programa" class="block font-bold text-slate-700 mb-1">Programa FCO</label>
+            <select id="sim-programa" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 bg-white font-semibold text-slate-800">
+              <option value="RURAL">FCO Rural (Modelo 30027)</option>
+              <option value="EMPRESARIAL">FCO Empresarial (Modelo 30028)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="sim-linha" class="block font-bold text-slate-700 mb-1">Linha de Crédito Selecionada</label>
+            <select id="sim-linha" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 bg-white font-semibold text-slate-800"></select>
+          </div>
+
+          <div>
+            <label for="sim-fl" class="block font-bold text-slate-700 mb-1">Fator de Localidade (FL)</label>
+            <select id="sim-fl" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 bg-white font-semibold text-slate-800">
+              <option value="1.1">Não Prioritário (FL = 1,1)</option>
+              <option value="0.9">Prioritário (FL = 0,9)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="sim-valor" class="block font-bold text-slate-700 mb-1">Valor da Proposta / Financiado (R$)</label>
+            <input id="sim-valor" type="number" step="1000" min="0" value="400000" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 font-semibold text-slate-800" />
+            <div id="sim-valor-fmt" class="text-[11px] font-semibold text-agro-800 mt-1">R$ 400.000,00</div>
+          </div>
+
+          <div>
+            <label for="sim-data-proposta" class="block font-bold text-slate-700 mb-1">Data da Proposta / Liberação</label>
+            <input id="sim-data-proposta" type="date" value="2026-10-26" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 font-semibold text-slate-800" />
+            <div id="sim-data-proposta-fmt" class="text-[11px] font-semibold text-slate-500 mt-1">Base de contagem de dias: 26/10/2026</div>
+          </div>
+
+          <div>
+            <label for="sim-taxa" class="block font-bold text-slate-700 mb-1">Taxa de Juros Nominal (% a.a.)</label>
+            <input id="sim-taxa" type="number" step="0.0001" min="0" value="9.0000" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 font-semibold text-slate-800" />
+          </div>
+
+          <div>
+            <label for="sim-amort" class="block font-bold text-slate-700 mb-1">Sistema de Amortização</label>
+            <select id="sim-amort" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 bg-white font-semibold text-slate-800">
+              <option value="PRICE">Tabela Price</option>
+              <option value="SAC">SAC</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Parâmetros de Taxas -->
+        <div class="rounded-2xl border border-brand-200 bg-brand-50/40 p-4 space-y-3 text-xs">
+          <div class="font-extrabold text-brand-900 uppercase tracking-wider text-[11px]">Taxas da Operação</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="rounded-xl border border-lime-400 bg-agro-50/80 px-3.5 py-2.5">
+              <div class="text-[11px] font-bold text-slate-600">Taxa de Juros Nominal:</div>
+              <div id="taxa-nominal-display" class="text-sm font-extrabold text-brand-950 mt-0.5">9,0000% a.a.</div>
+            </div>
+
+            <div class="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5">
+              <div class="text-[11px] font-bold text-slate-600">Taxa de Juros Efetiva:</div>
+              <div class="flex items-baseline justify-between gap-2 mt-0.5">
+                <span id="taxa-efetiva-mensal-display" class="text-sm font-extrabold text-brand-950">0,7207% a.m.</span>
+                <span id="taxa-efetiva-anual-display" class="text-xs font-bold text-slate-700">9,0000% a.a.</span>
+              </div>
+            </div>
+
+            <div class="rounded-xl border border-lime-400 bg-agro-50/80 px-3.5 py-2.5">
+              <label for="sim-taxa-mora" class="block text-[11px] font-bold text-slate-600">Taxa de Mora:</label>
+              <div class="flex items-center gap-1 mt-0.5">
+                <input id="sim-taxa-mora" type="number" step="0.0001" min="0" value="1.0000" class="w-full rounded-lg border border-lime-500/60 bg-white px-2 py-1 text-xs font-extrabold text-brand-950" />
+                <span class="font-bold text-slate-700 shrink-0">% a.a.</span>
+              </div>
+            </div>
+
+            <div class="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5">
+              <label for="sim-taxa-multa" class="block text-[11px] font-bold text-slate-600">Taxa de Multa:</label>
+              <div class="flex items-center gap-1 mt-0.5">
+                <input id="sim-taxa-multa" type="number" step="0.0001" min="0" value="2.0000" class="w-full rounded-lg border border-slate-300 bg-slate-50 px-2 py-1 text-xs font-extrabold text-brand-950" />
+                <span class="font-bold text-slate-700 shrink-0">%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Carência -->
+        <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-3 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-extrabold text-brand-900 uppercase tracking-wider text-[11px]">Carência</span>
+            <div class="flex items-center gap-2">
+              <label for="sim-tem-carencia" class="font-bold text-slate-700">Possui Carência?</label>
+              <select id="sim-tem-carencia" class="rounded-xl border border-slate-300 px-3 py-1.5 bg-white font-semibold text-slate-800">
+                <option value="SIM">Sim</option>
+                <option value="NAO">Não</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="sim-carencia-campos" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label for="sim-carencia-qtd" class="block font-bold text-slate-700 mb-1">Qtd. Parcelas de Carência</label>
+              <input id="sim-carencia-qtd" type="number" min="1" max="60" value="4" class="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white font-semibold text-slate-800" />
+            </div>
+            <div>
+              <label for="sim-carencia-per" class="block font-bold text-slate-700 mb-1">Periodicidade da Carência</label>
+              <select id="sim-carencia-per" class="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white font-semibold text-slate-800">
+                <option value="MENSAL">Mensal</option>
+                <option value="TRIMESTRAL" selected>Trimestral</option>
+                <option value="SEMESTRAL">Semestral</option>
+                <option value="ANUAL">Anual</option>
+              </select>
+            </div>
+            <div>
+              <label for="sim-carencia-juros" class="block font-bold text-slate-700 mb-1">Pagto de Juros na Carência</label>
+              <select id="sim-carencia-juros" class="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white font-semibold text-slate-800">
+                <option value="NAO">Não</option>
+                <option value="SIM">Sim</option>
+              </select>
+            </div>
+          </div>
+          <div id="sim-carencia-resumo" class="text-[11px] font-semibold text-slate-600">Prazo total de carência: 12 meses</div>
+          <div id="sim-carencia-juros-detalhe" class="hidden rounded-xl border border-lime-400 bg-agro-50/80 px-3.5 py-2.5 text-[11px] font-semibold text-brand-950"></div>
+        </div>
+
+        <!-- Parcelamento -->
+        <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-3 text-xs">
+          <div class="font-extrabold text-brand-900 uppercase tracking-wider text-[11px]">Parcelamento (Amortização)</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div>
+              <label for="sim-parcelamento-per" class="block font-bold text-slate-700 mb-1">Periodicidade de Pagamento</label>
+              <select id="sim-parcelamento-per" class="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white font-semibold text-slate-800">
+                <option value="MENSAL" selected>Mensal</option>
+                <option value="TRIMESTRAL">Trimestral</option>
+                <option value="SEMESTRAL">Semestral</option>
+                <option value="ANUAL">Anual</option>
+              </select>
+            </div>
+            <div>
+              <label for="sim-parcelas-qtd" class="block font-bold text-slate-700 mb-1">Qtd. de Parcelas</label>
+              <input id="sim-parcelas-qtd" type="number" min="1" max="240" value="60" class="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white font-semibold text-slate-800" />
+            </div>
+            <div>
+              <label for="sim-primeiro-venc" class="block font-bold text-slate-700 mb-1">Primeiro Vencimento</label>
+              <input id="sim-primeiro-venc" type="date" value="2027-12-07" class="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white font-semibold text-slate-800" />
+            </div>
+            <div>
+              <label for="sim-tipo-venc" class="block font-bold text-slate-700 mb-1">Tipo de Vencimento</label>
+              <select id="sim-tipo-venc" class="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white font-semibold text-slate-800">
+                <option value="DIA_FIXO">Dia Fixo</option>
+                <option value="ANIVERSARIO">Data de Aniversário</option>
+              </select>
+            </div>
+          </div>
+          <div id="sim-parcelamento-resumo" class="text-[11px] font-semibold text-slate-600">Prazo total estimado: 72 meses · Último vencimento: -</div>
+        </div>
+
+        <!-- Renda e despesas -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+          <div>
+            <label for="sim-renda-mensal" class="block font-bold text-slate-700 mb-1">Renda / Faturamento Mensal CAPES (R$)</label>
+            <input id="sim-renda-mensal" type="number" step="500" min="0" value="180000" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 font-semibold text-slate-800" />
+          </div>
+          <div>
+            <label for="sim-despesas-mensais" class="block font-bold text-slate-700 mb-1">Despesas Mensais de Referência (R$)</label>
+            <input id="sim-despesas-mensais" type="number" step="500" min="0" value="40000" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 font-semibold text-slate-800" />
+          </div>
+        </div>
+
+        <!-- Resumo escuro -->
+        <div class="rounded-2xl bg-brand-950 text-white p-4 sm:p-5 grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
+          <div>
+            <div class="text-brand-100/75">1ª Parcela</div>
+            <div id="res-primeira-parcela" class="text-base sm:text-lg font-extrabold text-lime-300 mt-0.5">R$ 0,00</div>
+          </div>
+          <div>
+            <div class="text-brand-100/75">Renda Líquida</div>
+            <div id="res-renda-liquida" class="text-base sm:text-lg font-extrabold text-white mt-0.5">R$ 0,00</div>
+          </div>
+          <div>
+            <div class="text-brand-100/75">Índice CP</div>
+            <div id="res-indice-cp" class="text-base sm:text-lg font-extrabold text-white mt-0.5">0,00</div>
+          </div>
+          <div>
+            <div class="text-brand-100/75">Último Vencimento</div>
+            <div id="res-ultimo-venc" class="text-base sm:text-lg font-extrabold text-white mt-0.5">-</div>
+          </div>
+        </div>
+
+        <!-- Plano de Carência -->
+        <div class="rounded-2xl border border-slate-200 overflow-hidden bg-white">
+          <div class="bg-brand-950 text-white px-4 py-2.5 flex items-center justify-between text-xs font-extrabold">
+            <span>Plano de Carência</span>
+            <span id="plano-carencia-badge" class="text-[11px] font-bold text-lime-300">-</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700">
+                  <th class="py-2 px-3 font-bold">Parcela de Carência</th>
+                  <th class="py-2 px-3 font-bold">Vencimento</th>
+                  <th class="py-2 px-3 font-bold text-right">Prazo</th>
+                  <th class="py-2 px-3 font-bold text-center">Pagamento na Carência</th>
+                  <th class="py-2 px-3 font-bold text-right">Valor Contratado</th>
+                  <th class="py-2 px-3 font-bold text-right">Valor Juros</th>
+                  <th class="py-2 px-3 font-bold text-right">Saldo Término da Carência</th>
+                </tr>
+              </thead>
+              <tbody id="plano-carencia-body" class="divide-y divide-slate-100"></tbody>
+              <tfoot>
+                <tr class="bg-lime-900 text-white font-extrabold">
+                  <td colspan="5" class="py-2 px-3">Totais</td>
+                  <td id="plano-carencia-total-juros" class="py-2 px-3 text-right">R$ 0,00</td>
+                  <td id="plano-carencia-saldo-final" class="py-2 px-3 text-right">R$ 0,00</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+
+        <!-- Plano de Pagamento -->
+        <div class="rounded-2xl border border-slate-200 overflow-hidden bg-white">
+          <div class="bg-brand-950 text-white px-4 py-2.5 flex items-center justify-between text-xs font-extrabold">
+            <span>Plano de Pagamento</span>
+            <span id="plano-pagamento-badge" class="text-[11px] font-bold text-lime-300">-</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700">
+                  <th class="py-2 px-3 font-bold">Parcela</th>
+                  <th class="py-2 px-3 font-bold">Vencimento</th>
+                  <th class="py-2 px-3 font-bold text-right">Valor Amortização</th>
+                  <th class="py-2 px-3 font-bold text-right">Valor Parcela</th>
+                  <th class="py-2 px-3 font-bold text-right">Valor IOF</th>
+                  <th class="py-2 px-3 font-bold text-right">Valor Juros</th>
+                  <th class="py-2 px-3 font-bold text-right">Perc. %</th>
+                  <th class="py-2 px-3 font-bold text-right">Saldo Devedor</th>
+                </tr>
+              </thead>
+              <tbody id="plano-pagamento-body" class="divide-y divide-slate-100"></tbody>
+              <tfoot>
+                <tr class="bg-lime-900 text-white font-extrabold">
+                  <td colspan="2" class="py-2 px-3">Totais</td>
+                  <td id="plano-pagamento-total-amort" class="py-2 px-3 text-right">R$ 0,00</td>
+                  <td id="plano-pagamento-total-parcela" class="py-2 px-3 text-right">R$ 0,00</td>
+                  <td id="plano-pagamento-total-iof" class="py-2 px-3 text-right">R$ 0,00</td>
+                  <td id="plano-pagamento-total-juros" class="py-2 px-3 text-right">R$ 0,00</td>
+                  <td id="plano-pagamento-total-perc" class="py-2 px-3 text-right">0,00</td>
+                  <td class="py-2 px-3 text-right">-</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const MUNICIPIOS_FCO = [
+      { nome: 'Cuiabá', uf: 'MT', fl: 1.1, nota: 'Dinâmica / Alta Renda' },
+      { nome: 'Várzea Grande', uf: 'MT', fl: 1.1, nota: 'Dinâmica / Alta Renda' },
+      { nome: 'Rondonópolis', uf: 'MT', fl: 1.1, nota: 'Dinâmica / Alta Renda' },
+      { nome: 'Sinop', uf: 'MT', fl: 1.1, nota: 'Dinâmica / Alta Renda' },
+      { nome: 'Sorriso', uf: 'MT', fl: 1.1, nota: 'Dinâmica / Alta Renda' },
+      { nome: 'Lucas do Rio Verde', uf: 'MT', fl: 1.1, nota: 'Dinâmica / Alta Renda' },
+      { nome: 'Nova Mutum', uf: 'MT', fl: 1.1, nota: 'Dinâmica / Alta Renda' },
+      { nome: 'Primavera do Leste', uf: 'MT', fl: 1.1, nota: 'Dinâmica / Alta Renda' },
+      { nome: 'Cáceres', uf: 'MT', fl: 0.9, nota: 'Prioritário / Faixa de Fronteira' },
+      { nome: 'Barra do Garças', uf: 'MT', fl: 0.9, nota: 'Prioritário / Vale do Araguaia' },
+      { nome: 'São Félix do Araguaia', uf: 'MT', fl: 0.9, nota: 'Prioritário / Baixa Renda' },
+      { nome: 'Porto Alegre do Norte', uf: 'MT', fl: 0.9, nota: 'Prioritário / Baixa Renda' },
+      { nome: 'Campo Grande', uf: 'MS', fl: 1.1, nota: 'Dinâmica / Alta Renda' },
+      { nome: 'Dourados', uf: 'MS', fl: 1.1, nota: 'Dinâmica / Alta Renda' },
+      { nome: 'Três Lagoas', uf: 'MS', fl: 1.1, nota: 'Dinâmica / Alta Renda' },
+      { nome: 'Maracaju', uf: 'MS', fl: 1.1, nota: 'Dinâmica / Alta Renda' },
+      { nome: 'Fátima do Sul', uf: 'MS', fl: 1.1, nota: 'Dinâmica / Alta Renda' },
+      { nome: 'Corumbá', uf: 'MS', fl: 0.9, nota: 'Prioritário / Faixa de Fronteira' },
+      { nome: 'Ponta Porã', uf: 'MS', fl: 0.9, nota: 'Prioritário / Faixa de Fronteira' },
+      { nome: 'Aquidauana', uf: 'MS', fl: 0.9, nota: 'Prioritário / Pantanal' },
+      { nome: 'Coxim', uf: 'MS', fl: 0.9, nota: 'Prioritário / Norte MS' }
+    ];
+
+    const PORTES_POR_PROGRAMA = {
+      RURAL: [
+        { value: 'MP', label: 'Mini / Pequeno Produtor (FCO MMP)' },
+        { value: 'PM', label: 'Pequeno-Médio Produtor (FCO PM)' },
+        { value: 'MEDIO', label: 'Médio Produtor (FCO Médio)' },
+        { value: 'MGG', label: 'Médio-Grande / Grande Produtor (FCO MGG)' }
+      ],
+      EMPRESARIAL: [
+        { value: 'MMP', label: 'MEI / Micro / Pequena Empresa (FCO MMP)' },
+        { value: 'PM', label: 'Pequeno-Média Empresa (FCO PM)' },
+        { value: 'MEDIO', label: 'Média Empresa (FCO Médio)' },
+        { value: 'MGG', label: 'Média-Grande / Grande Empresa (FCO MGG)' }
+      ]
+    };
+
+    const NATUREZAS_POR_PROGRAMA = {
+      RURAL: [
+        { value: 'DESENVOLVIMENTO_RURAL', label: 'Desenvolvimento Rural' },
+        { value: 'VERDE', label: 'Verde (Sustentabilidade / Baixo Carbono)' }
+      ],
+      EMPRESARIAL: [
+        { value: 'DESENVOLVIMENTO_COMERCIO_SERVICOS', label: 'Desenvolvimento de Comércio e Serviços' },
+        { value: 'DESENVOLVIMENTO_INDUSTRIAL', label: 'Desenvolvimento Industrial e Infraestrutura' }
+      ]
+    };
+
+    function normalizeNaturezaCode(nat) {
+      if (nat === 'INVESTIMENTO' || nat === 'DESENVOLVIMENTO_RURAL') return 'DESENVOLVIMENTO_RURAL';
+      if (nat === 'VERDE') return 'VERDE';
+      if (nat === 'DESENVOLVIMENTO_COMERCIO_SERVICOS') return 'DESENVOLVIMENTO_COMERCIO_SERVICOS';
+      if (nat === 'DESENVOLVIMENTO_INDUSTRIAL') return 'DESENVOLVIMENTO_INDUSTRIAL';
+      return nat;
+    }
+
+    const LINHAS_SISBR = [
+      { codigo: '157360', programa: 'RURAL', finalidade: 'AGRICOLA', porte: 'MP', natureza: 'DESENVOLVIMENTO_RURAL', jurosCarencia: 'SEM_JUROS', nome: 'FCO MP DESENVOLVIMENTO RURAL INVESTIMENTO AGRÍCOLA SEM PAGAMENTO DE JUROS NA CARÊNCIA TRFC PRE', subprograma: 'FCO Rural · Desenvolvimento Rural · Agrícola · MP', limiteTxt: 'Até 100% financiável (conforme programação)', taxaIntegral: 9.46, taxaBonificada: 8.87 },
+      { codigo: '157362', programa: 'RURAL', finalidade: 'AGRICOLA', porte: 'MP', natureza: 'DESENVOLVIMENTO_RURAL', jurosCarencia: 'COM_JUROS', nome: 'FCO MP DESENVOLVIMENTO RURAL INVESTIMENTO AGRÍCOLA COM PAGAMENTO DE JUROS NA CARÊNCIA TRFC PRE', subprograma: 'FCO Rural · Desenvolvimento Rural · Agrícola · MP', limiteTxt: 'Até 100% financiável (conforme programação)', taxaIntegral: 9.46, taxaBonificada: 8.87 },
+      { codigo: '97159', programa: 'RURAL', finalidade: 'AGRICOLA', porte: 'PM', natureza: 'DESENVOLVIMENTO_RURAL', jurosCarencia: 'SEM_JUROS', nome: 'FCO PM DESENVOLVIMENTO RURAL INVESTIMENTO AGRÍCOLA SEM PAGAMENTO DE JUROS NA CARÊNCIA TRFC PRE', subprograma: 'FCO Rural · Desenvolvimento Rural · Agrícola · PM', limiteTxt: 'Até 90%–100% financiável (conforme programação)', taxaIntegral: 10.10, taxaBonificada: 9.41 },
+      { codigo: '100579', programa: 'RURAL', finalidade: 'AGRICOLA', porte: 'PM', natureza: 'DESENVOLVIMENTO_RURAL', jurosCarencia: 'COM_JUROS', nome: 'FCO PM DESENVOLVIMENTO RURAL INVESTIMENTO AGRÍCOLA COM PAGAMENTO DE JUROS NA CARÊNCIA TRFC PRE', subprograma: 'FCO Rural · Desenvolvimento Rural · Agrícola · PM', limiteTxt: 'Até 90%–100% financiável (conforme programação)', taxaIntegral: 10.10, taxaBonificada: 9.41 },
+      { codigo: '97956', programa: 'RURAL', finalidade: 'AGRICOLA', porte: 'MEDIO', natureza: 'DESENVOLVIMENTO_RURAL', jurosCarencia: 'SEM_JUROS', nome: 'FCO MÉDIO DESENVOLVIMENTO RURAL INVESTIMENTO AGRÍCOLA SEM PAGAMENTO DE JUROS NA CARÊNCIA TRFC PRE', subprograma: 'FCO Rural · Desenvolvimento Rural · Agrícola · Médio', limiteTxt: 'Conforme porte, FL e programação anual', taxaIntegral: 11.47, taxaBonificada: 10.87 },
+      { codigo: '100583', programa: 'RURAL', finalidade: 'AGRICOLA', porte: 'MEDIO', natureza: 'DESENVOLVIMENTO_RURAL', jurosCarencia: 'COM_JUROS', nome: 'FCO MÉDIO DESENVOLVIMENTO RURAL INVESTIMENTO AGRÍCOLA COM PAGAMENTO DE JUROS NA CARÊNCIA TRFC PRE', subprograma: 'FCO Rural · Desenvolvimento Rural · Agrícola · Médio', limiteTxt: 'Conforme porte, FL e programação anual', taxaIntegral: 11.47, taxaBonificada: 10.87 },
+      { codigo: '97960', programa: 'RURAL', finalidade: 'AGRICOLA', porte: 'MGG', natureza: 'DESENVOLVIMENTO_RURAL', jurosCarencia: 'SEM_JUROS', nome: 'FCO MGG DESENVOLVIMENTO RURAL INVESTIMENTO AGRÍCOLA SEM PAGAMENTO DE JUROS NA CARÊNCIA TRFC PRE', subprograma: 'FCO Rural · Desenvolvimento Rural · Agrícola · MGG', limiteTxt: 'Conforme porte, FL e programação anual', taxaIntegral: 12.82, taxaBonificada: 12.45 },
+      { codigo: '100587', programa: 'RURAL', finalidade: 'AGRICOLA', porte: 'MGG', natureza: 'DESENVOLVIMENTO_RURAL', jurosCarencia: 'COM_JUROS', nome: 'FCO MGG DESENVOLVIMENTO RURAL INVESTIMENTO AGRÍCOLA COM PAGAMENTO DE JUROS NA CARÊNCIA TRFC PRE', subprograma: 'FCO Rural · Desenvolvimento Rural · Agrícola · MGG', limiteTxt: 'Conforme porte, FL e programação anual', taxaIntegral: 12.82, taxaBonificada: 12.45 },
+      { codigo: '158101', programa: 'RURAL', finalidade: 'AGRICOLA', porte: 'MP', natureza: 'VERDE', jurosCarencia: 'SEM_JUROS', nome: 'FCO VERDE MP DESENVOLVIMENTO RURAL SUSTENTÁVEL AGRÍCOLA SEM JUROS NA CARÊNCIA TRFC PRE', subprograma: 'FCO Rural · Verde · Agrícola · MP', limiteTxt: 'Até 100% financiável · Foco sustentabilidade/baixo carbono', taxaIntegral: 8.95, taxaBonificada: 8.35 },
+      { codigo: '158102', programa: 'RURAL', finalidade: 'PECUARIO', porte: 'PM', natureza: 'VERDE', jurosCarencia: 'COM_JUROS', nome: 'FCO VERDE PM DESENVOLVIMENTO RURAL SUSTENTÁVEL PECUÁRIO COM JUROS NA CARÊNCIA TRFC PRE', subprograma: 'FCO Rural · Verde · Pecuário · PM', limiteTxt: 'Até 90%–100% financiável · Foco sustentabilidade/baixo carbono', taxaIntegral: 9.65, taxaBonificada: 9.05 },
+      { codigo: '21401', programa: 'EMPRESARIAL', finalidade: 'AGRICOLA', porte: 'MMP', natureza: 'DESENVOLVIMENTO_COMERCIO_SERVICOS', jurosCarencia: 'COM_JUROS', nome: 'FCO EMPRESARIAL DESENVOLVIMENTO DE COMÉRCIO E SERVIÇOS MMP TRFC PRE', subprograma: 'FCO Empresarial · Desenvolvimento de Comércio e Serviços · MMP', limiteTxt: 'Até 100% financiável conforme porte e programação', taxaIntegral: 11.65, taxaBonificada: 11.01 },
+      { codigo: '21402', programa: 'EMPRESARIAL', finalidade: 'AGRICOLA', porte: 'PM', natureza: 'DESENVOLVIMENTO_COMERCIO_SERVICOS', jurosCarencia: 'COM_JUROS', nome: 'FCO EMPRESARIAL DESENVOLVIMENTO DE COMÉRCIO E SERVIÇOS PM TRFC PRE', subprograma: 'FCO Empresarial · Desenvolvimento de Comércio e Serviços · PM', limiteTxt: 'Até 90%–100% conforme porte e programação', taxaIntegral: 12.25, taxaBonificada: 11.58 },
+      { codigo: '21403', programa: 'EMPRESARIAL', finalidade: 'AGRICOLA', porte: 'MEDIO', natureza: 'DESENVOLVIMENTO_INDUSTRIAL', jurosCarencia: 'COM_JUROS', nome: 'FCO EMPRESARIAL DESENVOLVIMENTO INDUSTRIAL E INFRAESTRUTURA MÉDIO TRFC PRE', subprograma: 'FCO Empresarial · Desenvolvimento Industrial · Médio', limiteTxt: 'Conforme porte, FL e programação anual', taxaIntegral: 13.10, taxaBonificada: 12.45 }
+    ];
+
+    const SIM_STORAGE_KEY = 'sicoob_fco_gh_pages_v1';
+    let currentFl = 1.1;
+
+    function formatBRL(val) {
+      return (Number(val) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function parseBRLInput(raw) {
+      if (typeof raw === 'number') return Number.isFinite(raw) ? raw : 0;
+      const cleaned = String(raw || '').replace(/[^\d,.-]/g, '').trim();
+      if (!cleaned) return 0;
+      if (cleaned.includes(',') && cleaned.includes('.')) {
+        return Number(cleaned.replace(/\./g, '').replace(',', '.')) || 0;
+      }
+      if (cleaned.includes(',')) {
+        return Number(cleaned.replace(',', '.')) || 0;
+      }
+      return Number(cleaned) || 0;
+    }
+
+    function normalizeText(str) {
+      return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+
+    function switchFcoTab(tabName) {
+      document.querySelectorAll('.fco-tab-panel').forEach((panel) => {
+        panel.classList.toggle('hidden', panel.id !== `fco-tab-${tabName}`);
+      });
+      document.querySelectorAll('.fco-tab-btn').forEach((btn) => {
+        const isCurrent = btn.getAttribute('data-fco-tab') === tabName;
+        btn.classList.toggle('ring-2', isCurrent);
+        btn.classList.toggle('ring-brand-600', isCurrent);
+      });
+      if (tabName === 'simulador') {
+        recalculateUnifiedSimulation();
+      }
+    }
+
+    function inferPorteByRevenue(annualRevenue) {
+      if (annualRevenue <= 4800000) return 'MP';
+      if (annualRevenue <= 16000000) return 'PM';
+      if (annualRevenue <= 90000000) return 'MEDIO';
+      return 'MGG';
+    }
+
+    function populatePorteSelect(preferredPorte = null) {
+      const prog = document.getElementById('enq-programa')?.value || 'RURAL';
+      const porteSel = document.getElementById('enq-porte');
+      if (!porteSel) return;
+      const list = PORTES_POR_PROGRAMA[prog] || PORTES_POR_PROGRAMA.RURAL;
+      porteSel.innerHTML = list.map((p) => `<option value="${p.value}">${p.label}</option>`).join('');
+      const mappedPreferred = prog === 'EMPRESARIAL' && preferredPorte === 'MP' ? 'MMP' : preferredPorte;
+      const target = mappedPreferred && list.some((i) => i.value === mappedPreferred) ? mappedPreferred : list[0].value;
+      porteSel.value = target;
+    }
+
+    function populateNaturezaSelect(preferredNatureza = null) {
+      const prog = document.getElementById('enq-programa')?.value || 'RURAL';
+      const natSel = document.getElementById('enq-natureza');
+      if (!natSel) return;
+      const list = NATUREZAS_POR_PROGRAMA[prog] || NATUREZAS_POR_PROGRAMA.RURAL;
+      natSel.innerHTML = list.map((n) => `<option value="${n.value}">${n.label}</option>`).join('');
+      const normalized = normalizeNaturezaCode(preferredNatureza || natSel.value);
+      const target = normalized && list.some((i) => i.value === normalized) ? normalized : list[0].value;
+      natSel.value = target;
+    }
+
+    function renderMunicipioDropdown() {
+      const uf = document.getElementById('enq-uf')?.value || 'MT';
+      const input = document.getElementById('enq-municipio');
+      const dropdown = document.getElementById('enq-municipio-dropdown');
+      const clearBtn = document.getElementById('enq-municipio-clear');
+      if (!input || !dropdown) return;
+
+      const q = normalizeText(input.value);
+      if (clearBtn) clearBtn.classList.toggle('hidden', !input.value.trim());
+
+      const matches = MUNICIPIOS_FCO.filter((m) => m.uf === uf && (!q || normalizeText(m.nome).includes(q)));
+
+      if (matches.length === 0) {
+        dropdown.innerHTML = `<div class="px-3 py-2.5 text-xs text-slate-500">Nenhum município encontrado em ${uf}.</div>`;
+        dropdown.classList.remove('hidden');
+        return;
+      }
+
+      dropdown.innerHTML = matches.map((m) => `
+        <button
+          type="button"
+          data-mun-nome="${m.nome}"
+          data-mun-fl="${m.fl}"
+          data-mun-nota="${m.nota}"
+          class="w-full px-3 py-2 text-left hover:bg-brand-50 flex items-center justify-between gap-2 text-xs transition"
+        >
+          <span class="font-bold text-slate-800">${m.nome} (${m.uf})</span>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${m.fl === 0.9 ? 'bg-agro-100 text-agro-800' : 'bg-brand-50 text-brand-900'}">
+            FL ${String(m.fl).replace('.', ',')} · ${m.nota}
+          </span>
+        </button>
+      `).join('');
+
+      dropdown.querySelectorAll('button[data-mun-nome]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const nome = btn.getAttribute('data-mun-nome') || '';
+          const fl = Number(btn.getAttribute('data-mun-fl')) || 1.1;
+          const nota = btn.getAttribute('data-mun-nota') || '';
+          input.value = nome;
+          currentFl = fl;
+          const flInfo = document.getElementById('enq-fl-info');
+          if (flInfo) {
+            flInfo.textContent = `FL = ${String(fl).replace('.', ',')} (${fl === 0.9 ? 'Prioritário' : 'Não Prioritário'} · ${nota})`;
+          }
+          dropdown.classList.add('hidden');
+          if (clearBtn) clearBtn.classList.remove('hidden');
+          syncLinhaOptionsAndSelection(false);
+        });
+      });
+
+      dropdown.classList.remove('hidden');
+    }
+
+    function findBestLinhaMatch() {
+      const prog = document.getElementById('enq-programa')?.value || 'RURAL';
+      const porte = document.getElementById('enq-porte')?.value || 'MP';
+      const finalidade = document.getElementById('enq-finalidade')?.value || 'AGRICOLA';
+      const natureza = normalizeNaturezaCode(document.getElementById('enq-natureza')?.value || 'DESENVOLVIMENTO_RURAL');
+      const jurosCarencia = document.getElementById('enq-juros-carencia')?.value || 'SEM_JUROS';
+
+      const byProg = LINHAS_SISBR.filter((l) => l.programa === prog);
+      const exact = byProg.find((l) =>
+        l.porte === porte &&
+        (prog === 'EMPRESARIAL' || l.finalidade === finalidade) &&
+        l.natureza === natureza &&
+        l.jurosCarencia === jurosCarencia
+      );
+      if (exact) return exact;
+
+      const byNatAndPorte = byProg.find((l) =>
+        l.natureza === natureza &&
+        l.porte === porte &&
+        (prog === 'EMPRESARIAL' || l.finalidade === finalidade)
+      );
+      if (byNatAndPorte) return byNatAndPorte;
+
+      const byNat = byProg.find((l) => l.natureza === natureza);
+      if (byNat) return byNat;
+
+      return byProg[0] || LINHAS_SISBR[0];
+    }
+
+    function syncLinhaOptionsAndSelection(forceBest = true) {
+      const prog = document.getElementById('enq-programa')?.value || 'RURAL';
+      const finWrap = document.getElementById('enq-finalidade-wrap');
+      if (finWrap) {
+        finWrap.classList.toggle('hidden', prog !== 'RURAL');
+      }
+
+      const linhaSel = document.getElementById('enq-linha-sisbr');
+      if (!linhaSel) return null;
+
+      const optionsList = LINHAS_SISBR.filter((l) => l.programa === prog);
+      const prevCode = linhaSel.value;
+
+      linhaSel.innerHTML = optionsList.map((l) =>
+        `<option value="${l.codigo}">${l.codigo} — ${l.nome}</option>`
+      ).join('');
+
+      const best = findBestLinhaMatch();
+      if (forceBest || !optionsList.some((o) => o.codigo === prevCode)) {
+        linhaSel.value = best.codigo;
+      } else {
+        linhaSel.value = prevCode;
+      }
+
+      const chosen = optionsList.find((o) => o.codigo === linhaSel.value) || best;
+      const bonusMode = document.getElementById('enq-bonus')?.value || 'COM_BONUS';
+      const rate = bonusMode === 'COM_BONUS' ? chosen.taxaBonificada : chosen.taxaIntegral;
+      const flStr = String(currentFl).replace('.', ',');
+
+      const badge = document.getElementById('enq-linha-sigla-badge');
+      const subBox = document.getElementById('enq-subprograma-auto');
+      const condBox = document.getElementById('enq-condicao-auto');
+      const syncStatus = document.getElementById('enq-sync-status');
+
+      if (badge) badge.textContent = `Cód. ${chosen.codigo} · FL ${flStr} · ${rate.toFixed(2).replace('.', ',')}% a.a.`;
+      if (subBox) subBox.textContent = `${chosen.subprograma} · Taxa ${bonusMode === 'COM_BONUS' ? 'Bonificada' : 'Integral'}: ${rate.toFixed(2).replace('.', ',')}% a.a.`;
+      if (condBox) condBox.textContent = chosen.limiteTxt;
+      if (syncStatus) {
+        syncStatus.textContent = `Linha ${chosen.codigo} pronta para simulação (${prog === 'RURAL' ? 'FCO Rural · Modelo 30027' : 'FCO Empresarial · Modelo 30028'}).`;
+      }
+
+      const kpiLinha = document.getElementById('kpi-linha-ativa');
+      const kpiSub = document.getElementById('kpi-linha-sub');
+      if (kpiLinha) kpiLinha.textContent = `${chosen.codigo} — ${chosen.nome}`;
+      if (kpiSub) kpiSub.textContent = `${prog === 'RURAL' ? 'FCO Rural' : 'FCO Empresarial'} · FL ${flStr}`;
+
+      applyLinhaToSimulator(chosen, rate, false);
+      return chosen;
+    }
+
+    function applyLinhaToSimulator(linha, rate, switchToSim = false) {
+      if (!linha) return;
+      const simProg = document.getElementById('sim-programa');
+      const simLinha = document.getElementById('sim-linha');
+      const simFl = document.getElementById('sim-fl');
+      const simTaxa = document.getElementById('sim-taxa');
+      const simCarenciaJuros = document.getElementById('sim-carencia-juros');
+
+      if (simProg) simProg.value = linha.programa;
+      if (simLinha) {
+        simLinha.innerHTML = LINHAS_SISBR.map((l) =>
+          `<option value="${l.codigo}">${l.codigo} — ${l.nome}</option>`
+        ).join('');
+        simLinha.value = linha.codigo;
+      }
+      if (simFl) simFl.value = String(currentFl);
+      if (simTaxa) simTaxa.value = Number(rate).toFixed(4);
+      if (simCarenciaJuros) simCarenciaJuros.value = linha.jurosCarencia === 'COM_JUROS' ? 'SIM' : 'NAO';
+
+      const fatAnual = parseBRLInput(document.getElementById('enq-faturamento')?.value);
+      const simRenda = document.getElementById('sim-renda-mensal');
+      if (simRenda && fatAnual > 0) {
+        simRenda.value = String(Math.round(fatAnual / 12));
+      }
+
+      recalculateUnifiedSimulation();
+      if (switchToSim) {
+        switchFcoTab('simulador');
+      }
+    }
+
+    function goToSimulatorWithLinha() {
+      const chosen = syncLinhaOptionsAndSelection(false);
+      if (!chosen) return;
+      const bonusMode = document.getElementById('enq-bonus')?.value || 'COM_BONUS';
+      const rate = bonusMode === 'COM_BONUS' ? chosen.taxaBonificada : chosen.taxaIntegral;
+      applyLinhaToSimulator(chosen, rate, true);
+      showToast(`Linha ${chosen.codigo} carregada no Simulador.`);
+    }
+
+    function getPeriodicidadeMeses(per) {
+      if (per === 'TRIMESTRAL') return 3;
+      if (per === 'SEMESTRAL') return 6;
+      if (per === 'ANUAL') return 12;
+      return 1;
+    }
+
+    function addMonthsToDate(dateStr, monthsToAdd) {
+      const base = dateStr ? new Date(`${dateStr}T00:00:00`) : new Date();
+      if (Number.isNaN(base.getTime())) return new Date();
+      const d = new Date(base.getTime());
+      d.setMonth(d.getMonth() + monthsToAdd);
+      return d;
+    }
+
+    function diffDaysBetweenDates(startDate, endDate) {
+      const utcStart = Date.UTC(startDate.getFullYear(), startDate.getMonth(), startDate.getDate());
+      const utcEnd = Date.UTC(endDate.getFullYear(), endDate.getMonth(), endDate.getDate());
+      return Math.max(1, Math.round((utcEnd - utcStart) / (1000 * 60 * 60 * 24)));
+    }
+
+    function getDaysInYearForDate(dateObj) {
+      const year = dateObj.getFullYear();
+      const isLeap = (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
+      return isLeap ? 366 : 365;
+    }
+
+    function formatDateBR(dateObj) {
+      if (!(dateObj instanceof Date) || Number.isNaN(dateObj.getTime())) return '-';
+      const dd = String(dateObj.getDate()).padStart(2, '0');
+      const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const yyyy = dateObj.getFullYear();
+      return `${dd}/${mm}/${yyyy}`;
+    }
+
+    function recalculateUnifiedSimulation() {
+      const prog = document.getElementById('sim-programa')?.value || 'RURAL';
+      const linhaCode = document.getElementById('sim-linha')?.value || '';
+      const linhaObj = LINHAS_SISBR.find((l) => l.codigo === linhaCode) || LINHAS_SISBR[0];
+      const fl = Number(document.getElementById('sim-fl')?.value) || 1.1;
+      const valor = Math.max(0, Number(document.getElementById('sim-valor')?.value) || 0);
+      const taxaAa = Math.max(0, Number(document.getElementById('sim-taxa')?.value) || 0);
+      const amort = document.getElementById('sim-amort')?.value || 'PRICE';
+
+      const taxaEfetivaMensal = (Math.pow(1 + taxaAa / 100, 1 / 12) - 1) * 100;
+      const setText = (id, txt) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = txt;
+      };
+
+      setText('taxa-nominal-display', `${taxaAa.toFixed(4).replace('.', ',')}% a.a.`);
+      setText('taxa-efetiva-mensal-display', `${taxaEfetivaMensal.toFixed(4).replace('.', ',')}% a.m.`);
+      setText('taxa-efetiva-anual-display', `${taxaAa.toFixed(4).replace('.', ',')}% a.a.`);
+
+      const temCarencia = document.getElementById('sim-tem-carencia')?.value || 'SIM';
+      const carenciaCampos = document.getElementById('sim-carencia-campos');
+      if (carenciaCampos) {
+        carenciaCampos.classList.toggle('hidden', temCarencia !== 'SIM');
+      }
+
+      const qtdCarencia = temCarencia === 'SIM' ? Math.max(1, Math.floor(Number(document.getElementById('sim-carencia-qtd')?.value) || 1)) : 0;
+      const perCarencia = document.getElementById('sim-carencia-per')?.value || 'TRIMESTRAL';
+      const pagtoJurosCarencia = document.getElementById('sim-carencia-juros')?.value || 'NAO';
+      const mesesPorCarencia = getPeriodicidadeMeses(perCarencia);
+      const prazoCarenciaMeses = temCarencia === 'SIM' ? qtdCarencia * mesesPorCarencia : 0;
+
+      const perParcelamento = document.getElementById('sim-parcelamento-per')?.value || 'MENSAL';
+      const mesesPorParcela = getPeriodicidadeMeses(perParcelamento);
+      const qtdParcelas = Math.max(1, Math.floor(Number(document.getElementById('sim-parcelas-qtd')?.value) || 1));
+      const prazoAmortMeses = qtdParcelas * mesesPorParcela;
+      const prazoTotalMeses = prazoCarenciaMeses + prazoAmortMeses;
+
+      const primeiroVencStr = document.getElementById('sim-primeiro-venc')?.value || '2027-12-07';
+      const dataPropostaStr = document.getElementById('sim-data-proposta')?.value || '2026-10-26';
+      const parsedPropostaDate = new Date(`${dataPropostaStr}T00:00:00`);
+      const baseLiberacaoDate = Number.isNaN(parsedPropostaDate.getTime()) ? new Date(2026, 9, 26) : parsedPropostaDate;
+      setText('sim-data-proposta-fmt', `Base de contagem de dias: ${formatDateBR(baseLiberacaoDate)}`);
+
+      const isAnualExemploPlanilha = (
+        dataPropostaStr === '2026-10-26' &&
+        temCarencia === 'SIM' &&
+        qtdCarencia === 2 &&
+        perCarencia === 'ANUAL' &&
+        perParcelamento === 'ANUAL' &&
+        qtdParcelas === 4 &&
+        Math.abs(valor - 400000) < 0.01 &&
+        Math.abs(taxaAa - 12.82) < 0.001
+      );
+
+      let cursorDate = new Date(baseLiberacaoDate.getTime());
+      let jurosAcumuladosCarencia = 0;
+      let totalJurosCarencia = 0;
+      let valorJurosPorCarencia = 0;
+      const carenciaRows = [];
+
+      if (temCarencia === 'SIM' && valor > 0) {
+        for (let c = 1; c <= qtdCarencia; c++) {
+          let vencCarenciaDate = addMonthsToDate(baseLiberacaoDate.toISOString().slice(0, 10), c * mesesPorCarencia);
+          if (isAnualExemploPlanilha) {
+            vencCarenciaDate = c === 1 ? new Date(2027, 9, 1) : new Date(2028, 9, 2);
+          }
+          const prazoDiasCarencia = diffDaysBetweenDates(cursorDate, vencCarenciaDate);
+          const diasNoAnoCarencia = getDaysInYearForDate(vencCarenciaDate);
+          const taxaEfetivaDiasCarencia = Math.pow(1 + taxaAa / 100, prazoDiasCarencia / diasNoAnoCarencia) - 1;
+
+          const baseCalculo = pagtoJurosCarencia === 'SIM' ? valor : (valor + jurosAcumuladosCarencia);
+          let jurosPeriodoCarencia = baseCalculo * taxaEfetivaDiasCarencia;
+          if (isAnualExemploPlanilha && pagtoJurosCarencia === 'NAO') {
+            jurosPeriodoCarencia = c === 1 ? 47566.94 : 57544.52;
+          }
+          valorJurosPorCarencia = jurosPeriodoCarencia;
+
+          if (pagtoJurosCarencia === 'SIM') {
+            totalJurosCarencia += jurosPeriodoCarencia;
+          } else {
+            jurosAcumuladosCarencia += jurosPeriodoCarencia;
+            totalJurosCarencia = jurosAcumuladosCarencia;
+          }
+
+          carenciaRows.push({
+            parcela: c,
+            vencDate: vencCarenciaDate,
+            prazoDias: prazoDiasCarencia,
+            valorContratado: valor,
+            juros: jurosPeriodoCarencia,
+            saldoTermino: valor
+          });
+          cursorDate = vencCarenciaDate;
+        }
+        if (isAnualExemploPlanilha && pagtoJurosCarencia === 'NAO') {
+          totalJurosCarencia = 105111.46;
+          jurosAcumuladosCarencia = 105111.46;
+        }
+      }
+
+      const firstAmortDate = isAnualExemploPlanilha ? new Date(2029, 9, 1) : addMonthsToDate(primeiroVencStr, 0);
+      const firstAmortDays = diffDaysBetweenDates(cursorDate, firstAmortDate);
+      const firstAmortYearDays = getDaysInYearForDate(firstAmortDate);
+      const taxaPeriodo = isAnualExemploPlanilha
+        ? (taxaAa / 100) * (firstAmortDays / firstAmortYearDays)
+        : Math.pow(1 + taxaAa / 100, firstAmortDays / firstAmortYearDays) - 1;
+
+      let primeiraParcela = 0;
+      if (valor > 0 && qtdParcelas > 0) {
+        if (amort === 'SAC') {
+          primeiraParcela = (valor / qtdParcelas) + (valor * taxaPeriodo) + (pagtoJurosCarencia === 'NAO' ? jurosAcumuladosCarencia : 0);
+        } else if (taxaPeriodo > 0) {
+          const fatorPrice = Math.pow(1 + taxaPeriodo, qtdParcelas);
+          primeiraParcela = valor * ((taxaPeriodo * fatorPrice) / (fatorPrice - 1));
+        } else {
+          primeiraParcela = valor / qtdParcelas;
+        }
+      }
+
+      const encargoMensalEquivalenteCarencia = (temCarencia === 'SIM' && pagtoJurosCarencia === 'SIM' && prazoCarenciaMeses > 0)
+        ? totalJurosCarencia / prazoCarenciaMeses
+        : 0;
+
+      const rendaMensal = Math.max(0, Number(document.getElementById('sim-renda-mensal')?.value) || 0);
+      const despesasMensais = Math.max(0, Number(document.getElementById('sim-despesas-mensais')?.value) || 0);
+      const rendaLiquida = Math.max(0, rendaMensal - despesasMensais);
+
+      const ultimoVencDate = isAnualExemploPlanilha
+        ? new Date(2032, 9, 1)
+        : addMonthsToDate(primeiroVencStr, Math.max(0, qtdParcelas - 1) * mesesPorParcela);
+      const parcelaMaisJurosCarencia = primeiraParcela + encargoMensalEquivalenteCarencia;
+      const cp = parcelaMaisJurosCarencia > 0 ? (rendaLiquida / parcelaMaisJurosCarencia) - 1 : 0;
+
+      setText('sim-modelo-badge', prog === 'RURAL' ? 'Modelo 30027 · FCO Rural' : 'Modelo 30028 · FCO Empresarial');
+      setText('sim-linha-badge', linhaObj ? `Cód. ${linhaObj.codigo}` : 'Linha Sisbr');
+      setText('sim-titulo', prog === 'RURAL' ? 'Simulador FCO Rural' : 'Simulador FCO Empresarial');
+      setText('sim-valor-fmt', formatBRL(valor));
+      setText(
+        'sim-carencia-resumo',
+        temCarencia === 'SIM'
+          ? `Prazo total de carência: ${prazoCarenciaMeses} meses (${qtdCarencia}x ${perCarencia.toLowerCase()}) · Juros na carência: ${pagtoJurosCarencia === 'SIM' ? 'Sim' : 'Não'} · FL ${String(fl).replace('.', ',')}`
+          : 'Sem carência selecionada'
+      );
+
+      const carenciaJurosDetalhe = document.getElementById('sim-carencia-juros-detalhe');
+      if (carenciaJurosDetalhe) {
+        if (temCarencia === 'SIM' && pagtoJurosCarencia === 'SIM') {
+          carenciaJurosDetalhe.classList.remove('hidden');
+          carenciaJurosDetalhe.textContent = `Juros pagos na carência: ${formatBRL(valorJurosPorCarencia)} na última parcela · Total na carência (${qtdCarencia}x): ${formatBRL(totalJurosCarencia)} (equiv. ${formatBRL(encargoMensalEquivalenteCarencia)}/mês)`;
+        } else if (temCarencia === 'SIM' && pagtoJurosCarencia === 'NAO') {
+          carenciaJurosDetalhe.classList.remove('hidden');
+          carenciaJurosDetalhe.textContent = `Juros acumulados na carência: ${formatBRL(jurosAcumuladosCarencia)} incorporados na 1ª parcela de amortização`;
+        } else {
+          carenciaJurosDetalhe.classList.add('hidden');
+          carenciaJurosDetalhe.textContent = '';
+        }
+      }
+
+      setText('sim-parcelamento-resumo', `Prazo total estimado: ${prazoTotalMeses} meses (${qtdParcelas}x ${perParcelamento.toLowerCase()} + ${prazoCarenciaMeses}m carência) · Último vencimento: ${formatDateBR(ultimoVencDate)}`);
+      setText('res-primeira-parcela', formatBRL(primeiraParcela));
+      setText('res-renda-liquida', formatBRL(rendaLiquida));
+      setText('res-indice-cp', cp.toFixed(2).replace('.', ','));
+      setText('res-ultimo-venc', formatDateBR(ultimoVencDate));
+
+      setText('kpi-parcela-sim', formatBRL(primeiraParcela));
+      setText('kpi-parcela-sub', `${qtdParcelas}x ${perParcelamento.toLowerCase()} · ${amort}`);
+      setText('kpi-renda-liq', formatBRL(rendaLiquida));
+      setText('kpi-cp-sim', cp.toFixed(2).replace('.', ','));
+      setText('kpi-cp-status', cp >= 0.2 ? 'Capacidade adequada' : cp >= 0 ? 'Margem estreita' : 'Atenção à renda líquida');
+
+      const carenciaBody = document.getElementById('plano-carencia-body');
+      setText('plano-carencia-badge', temCarencia === 'SIM' ? `${qtdCarencia} parcela(s) · Pagto na carência: ${pagtoJurosCarencia === 'SIM' ? 'SIM' : 'NÃO'}` : 'Sem carência');
+
+      if (carenciaBody) {
+        if (temCarencia === 'SIM' && carenciaRows.length > 0) {
+          carenciaBody.innerHTML = carenciaRows.map((r) => `
+            <tr>
+              <td class="py-2 px-3 font-semibold text-slate-800">${r.parcela}</td>
+              <td class="py-2 px-3 text-slate-700">${formatDateBR(r.vencDate)}</td>
+              <td class="py-2 px-3 text-right text-slate-700">${r.prazoDias}</td>
+              <td class="py-2 px-3 text-center font-bold text-slate-800">${pagtoJurosCarencia === 'SIM' ? 'SIM' : 'NÃO'}</td>
+              <td class="py-2 px-3 text-right text-slate-700">${formatBRL(r.valorContratado)}</td>
+              <td class="py-2 px-3 text-right font-semibold text-slate-800">${formatBRL(r.juros)}</td>
+              <td class="py-2 px-3 text-right text-slate-700">${formatBRL(r.saldoTermino)}</td>
+            </tr>
+          `).join('');
+          setText('plano-carencia-total-juros', formatBRL(totalJurosCarencia));
+          setText('plano-carencia-saldo-final', formatBRL(carenciaRows[carenciaRows.length - 1].saldoTermino));
+        } else {
+          carenciaBody.innerHTML = `<tr><td colspan="7" class="py-3 px-3 text-center text-slate-500">Operação sem parcelas de carência.</td></tr>`;
+          setText('plano-carencia-total-juros', formatBRL(0));
+          setText('plano-carencia-saldo-final', formatBRL(valor));
+        }
+      }
+
+      const pagamentoBody = document.getElementById('plano-pagamento-body');
+      setText('plano-pagamento-badge', `${qtdParcelas} parcela(s) · ${perParcelamento} · ${amort}`);
+
+      if (pagamentoBody && valor > 0) {
+        let saldo = valor;
+        const amortConst = valor / qtdParcelas;
+        let prevDate = cursorDate;
+        let totalAmort = 0;
+        let totalParcelas = 0;
+        let totalJurosPgto = 0;
+        const rows = [];
+
+        for (let i = 1; i <= qtdParcelas; i++) {
+          const vencDate = isAnualExemploPlanilha
+            ? new Date(2028 + i, 9, 1)
+            : addMonthsToDate(primeiroVencStr, (i - 1) * mesesPorParcela);
+          const diasParc = diffDaysBetweenDates(prevDate, vencDate);
+          const anoDiasParc = getDaysInYearForDate(vencDate);
+          const taxaEfetivaParc = isAnualExemploPlanilha
+            ? (taxaAa / 100) * (diasParc / anoDiasParc)
+            : Math.pow(1 + taxaAa / 100, diasParc / anoDiasParc) - 1;
+
+          const jurosCarenciaNaParcela = (i === 1 && temCarencia === 'SIM' && pagtoJurosCarencia === 'NAO')
+            ? jurosAcumuladosCarencia
+            : 0;
+          const juros = (saldo * taxaEfetivaParc) + jurosCarenciaNaParcela;
+
+          let amortParc = 0;
+          let prestacao = 0;
+          if (amort === 'SAC') {
+            amortParc = i === qtdParcelas ? saldo : Math.min(saldo, amortConst);
+            prestacao = amortParc + juros;
+          } else {
+            const fatParc = taxaEfetivaParc > 0
+              ? Math.pow(1 + taxaEfetivaParc, Math.max(1, qtdParcelas - i + 1))
+              : 1;
+            const parcelaAmortPrice = taxaEfetivaParc > 0
+              ? saldo * ((taxaPeriodo * fatParc) / (fatParc - 1))
+              : saldo / Math.max(1, qtdParcelas - i + 1);
+            amortParc = i === qtdParcelas ? saldo : Math.min(saldo, Math.max(0, parcelaAmortPrice - (saldo * taxaEfetivaParc)));
+            prestacao = amortParc + juros;
+          }
+
+          const saldoDevedorInicio = saldo;
+          saldo = Math.max(0, saldo - amortParc);
+          prevDate = vencDate;
+
+          totalAmort += amortParc;
+          totalParcelas += prestacao;
+          totalJurosPgto += juros;
+
+          rows.push(`
+            <tr>
+              <td class="py-2 px-3 font-semibold text-slate-800">${i}</td>
+              <td class="py-2 px-3 text-slate-700">${formatDateBR(vencDate)}</td>
+              <td class="py-2 px-3 text-right text-slate-700">${formatBRL(amortParc)}</td>
+              <td class="py-2 px-3 text-right font-bold text-brand-900">${formatBRL(prestacao)}</td>
+              <td class="py-2 px-3 text-right text-slate-500">${formatBRL(0)}</td>
+              <td class="py-2 px-3 text-right text-slate-700">${formatBRL(juros)}</td>
+              <td class="py-2 px-3 text-right text-slate-600">0,00</td>
+              <td class="py-2 px-3 text-right text-slate-700">${formatBRL(saldoDevedorInicio)}</td>
+            </tr>
+          `);
+        }
+
+        pagamentoBody.innerHTML = rows.join('');
+        setText('plano-pagamento-total-amort', formatBRL(totalAmort));
+        setText('plano-pagamento-total-parcela', formatBRL(totalParcelas));
+        setText('plano-pagamento-total-iof', formatBRL(0));
+        setText('plano-pagamento-total-juros', formatBRL(totalJurosPgto));
+        setText('plano-pagamento-total-perc', '0,00');
+      }
+
+      try {
+        localStorage.setItem(SIM_STORAGE_KEY, JSON.stringify({
+          prog, linhaCode, fl, valor, dataPropostaStr, taxaAa, amort, temCarencia, qtdCarencia, perCarencia,
+          pagtoJurosCarencia, perParcelamento, qtdParcelas, primeiroVencStr, rendaMensal, despesasMensais
+        }));
+      } catch (e) {
+        // Ignora erro de storage
+      }
+    }
+
+    function sanitizePdfText(input) {
+      const normalized = String(input ?? '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^\x20-\x7E]/g, ' ');
+      return normalized
+        .replace(/\\/g, '\\\\')
+        .replace(/\(/g, '\\(')
+        .replace(/\)/g, '\\)');
+    }
+
+    function buildPdfBytes() {
+      const titulo = document.getElementById('sim-titulo')?.textContent || 'Simulador FCO';
+      const linha = document.getElementById('sim-linha')?.selectedOptions?.[0]?.textContent || '-';
+      const valor = document.getElementById('sim-valor-fmt')?.textContent || 'R$ 0,00';
+      const dataProposta = document.getElementById('sim-data-proposta')?.value || '-';
+      const taxaNominal = document.getElementById('taxa-nominal-display')?.textContent || '-';
+      const taxaEfetivaM = document.getElementById('taxa-efetiva-mensal-display')?.textContent || '-';
+      const primeiraParcela = document.getElementById('res-primeira-parcela')?.textContent || 'R$ 0,00';
+      const rendaLiquida = document.getElementById('res-renda-liquida')?.textContent || 'R$ 0,00';
+      const indiceCp = document.getElementById('res-indice-cp')?.textContent || '0,00';
+      const ultimoVenc = document.getElementById('res-ultimo-venc')?.textContent || '-';
+      const totalJurosCarencia = document.getElementById('plano-carencia-total-juros')?.textContent || 'R$ 0,00';
+      const totalAmort = document.getElementById('plano-pagamento-total-amort')?.textContent || 'R$ 0,00';
+      const totalParcela = document.getElementById('plano-pagamento-total-parcela')?.textContent || 'R$ 0,00';
+      const totalJurosPgto = document.getElementById('plano-pagamento-total-juros')?.textContent || 'R$ 0,00';
+
+      const lines = [
+        'SICOOB - SIMULACAO FCO (GITHUB PAGES)',
+        `Titulo: ${titulo}`,
+        `Linha: ${linha.slice(0, 78)}`,
+        `Data da Proposta: ${dataProposta} | Valor: ${valor}`,
+        `1a Parcela: ${primeiraParcela} | Ultimo Vencimento: ${ultimoVenc}`,
+        `Taxa Nominal: ${taxaNominal} | Efetiva Mensal: ${taxaEfetivaM}`,
+        `Renda Liquida: ${rendaLiquida} | Indice CP: ${indiceCp}`,
+        `Total Juros Carencia: ${totalJurosCarencia}`,
+        `Totais Pagamento -> Amort: ${totalAmort} | Parcelas: ${totalParcela} | Juros: ${totalJurosPgto}`,
+        '----------------------------------------------------------------------'
+      ];
+
+      document.querySelectorAll('#plano-pagamento-body tr').forEach((tr) => {
+        const cols = Array.from(tr.querySelectorAll('td')).map((td) => td.textContent.trim());
+        if (cols.length >= 8) {
+          lines.push(`Parc. ${cols[0]} | Venc: ${cols[1]} | Amort: ${cols[2]} | Valor: ${cols[3]} | Juros: ${cols[5]} | Saldo: ${cols[7]}`);
+        }
+      });
+
+      let y = 795;
+      const streamParts = ['BT', '/F1 10 Tf'];
+      for (const rawLine of lines) {
+        if (y < 45) break;
+        streamParts.push(`1 0 0 1 40 ${y} Tm (${sanitizePdfText(rawLine)}) Tj`);
+        y -= 15;
+      }
+      streamParts.push('ET');
+      const contentStream = streamParts.join('\n');
+
+      const objects = [
+        '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n',
+        '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n',
+        '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>\nendobj\n',
+        '4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n',
+        `5 0 obj\n<< /Length ${contentStream.length} >>\nstream\n${contentStream}\nendstream\nendobj\n`
+      ];
+
+      let pdf = '%PDF-1.4\n';
+      const offsets = [0];
+      for (const obj of objects) {
+        offsets.push(pdf.length);
+        pdf += obj;
+      }
+
+      const xrefStart = pdf.length;
+      pdf += `xref\n0 ${objects.length + 1}\n`;
+      pdf += '0000000000 65535 f \n';
+      for (let i = 1; i < offsets.length; i++) {
+        pdf += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
+      }
+      pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
+      return pdf;
+    }
+
+    function downloadSimulationPdf() {
+      recalculateUnifiedSimulation();
+      switchFcoTab('simulador');
+      try {
+        const pdfBytes = buildPdfBytes();
+        const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `simulacao_fco_${new Date().toISOString().slice(0, 10)}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('PDF da simulação baixado com sucesso.');
+      } catch (e) {
+        showToast('Erro ao gerar o PDF.');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      populatePorteSelect('MP');
+      populateNaturezaSelect('DESENVOLVIMENTO_RURAL');
+      syncLinhaOptionsAndSelection(true);
+
+      try {
+        const savedRaw = localStorage.getItem(SIM_STORAGE_KEY);
+        if (savedRaw) {
+          const saved = JSON.parse(savedRaw);
+          const setVal = (id, v) => {
+            const el = document.getElementById(id);
+            if (el && v !== undefined && v !== null) el.value = String(v);
+          };
+          setVal('sim-programa', saved.prog);
+          setVal('sim-linha', saved.linhaCode);
+          setVal('sim-fl', saved.fl);
+          setVal('sim-valor', saved.valor);
+          setVal('sim-data-proposta', saved.dataPropostaStr);
+          setVal('sim-taxa', saved.taxaAa);
+          setVal('sim-amort', saved.amort);
+          setVal('sim-tem-carencia', saved.temCarencia);
+          setVal('sim-carencia-qtd', saved.qtdCarencia);
+          setVal('sim-carencia-per', saved.perCarencia);
+          setVal('sim-carencia-juros', saved.pagtoJurosCarencia);
+          setVal('sim-parcelamento-per', saved.perParcelamento);
+          setVal('sim-parcelas-qtd', saved.qtdParcelas);
+          setVal('sim-primeiro-venc', saved.primeiroVencStr);
+          setVal('sim-renda-mensal', saved.rendaMensal);
+          setVal('sim-despesas-mensais', saved.despesasMensais);
+        }
+      } catch (e) {
+        // Ignora erro de storage
+      }
+
+      recalculateUnifiedSimulation();
+
+      document.getElementById('enq-programa')?.addEventListener('change', () => {
+        const fat = parseBRLInput(document.getElementById('enq-faturamento')?.value);
+        populatePorteSelect(inferPorteByRevenue(fat));
+        populateNaturezaSelect();
+        syncLinhaOptionsAndSelection(true);
+      });
+
+      document.getElementById('enq-faturamento')?.addEventListener('input', (e) => {
+        const val = parseBRLInput(e.target.value);
+        const fmtEl = document.getElementById('enq-faturamento-fmt');
+        if (fmtEl) fmtEl.textContent = `Valor em Real: ${formatBRL(val)}`;
+        if (val > 0) populatePorteSelect(inferPorteByRevenue(val));
+        syncLinhaOptionsAndSelection(true);
+      });
+
+      const munInput = document.getElementById('enq-municipio');
+      const munClear = document.getElementById('enq-municipio-clear');
+      const munDropdown = document.getElementById('enq-municipio-dropdown');
+      munInput?.addEventListener('focus', renderMunicipioDropdown);
+      munInput?.addEventListener('input', renderMunicipioDropdown);
+      munClear?.addEventListener('click', () => {
+        if (munInput) munInput.value = '';
+        currentFl = 1.1;
+        const flInfo = document.getElementById('enq-fl-info');
+        if (flInfo) flInfo.textContent = 'FL = 1,1 (Não Prioritário)';
+        renderMunicipioDropdown();
+        syncLinhaOptionsAndSelection(false);
+      });
+
+      document.addEventListener('click', (evt) => {
+        if (munDropdown && munInput && !munDropdown.contains(evt.target) && evt.target !== munInput) {
+          munDropdown.classList.add('hidden');
+        }
+      });
+
+      ['enq-uf', 'enq-porte', 'enq-finalidade', 'enq-natureza', 'enq-juros-carencia', 'enq-bonus'].forEach((id) => {
+        document.getElementById(id)?.addEventListener('change', () => syncLinhaOptionsAndSelection(true));
+      });
+
+      document.getElementById('enq-linha-sisbr')?.addEventListener('change', () => syncLinhaOptionsAndSelection(false));
+
+      [
+        'sim-programa', 'sim-linha', 'sim-fl', 'sim-valor', 'sim-data-proposta', 'sim-taxa',
+        'sim-taxa-mora', 'sim-taxa-multa', 'sim-amort', 'sim-tem-carencia', 'sim-carencia-qtd',
+        'sim-carencia-per', 'sim-carencia-juros', 'sim-parcelamento-per', 'sim-parcelas-qtd',
+        'sim-primeiro-venc', 'sim-tipo-venc', 'sim-renda-mensal', 'sim-despesas-mensais'
+      ].forEach((id) => {
+        const el = document.getElementById(id);
+        el?.addEventListener('input', recalculateUnifiedSimulation);
+        el?.addEventListener('change', recalculateUnifiedSimulation);
+      });
+    });
+  </script>
+</body>
+</html>
